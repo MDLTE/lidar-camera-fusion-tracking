@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare parameter values on the tuning split, reusing stored detections.
 
-Example: tools/sweep.py output/all car_offset=1.2 car_offset=1.6 "max_age=20 min_hits=2"
+Example: tools/sweep.py output/all car_length=3.9 car_length=4.5 "max_age=20 min_hits=2"
 """
 import argparse
 import subprocess

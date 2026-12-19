@@ -40,9 +40,10 @@ void setParameter(Options& o, const std::string& text) {
   const double value = std::stod(text.substr(equals + 1));
   const std::map<std::string, std::function<void()>> setters{
       {"depth_gap", [&] { o.fusion.depth_gap = static_cast<float>(value); }},
-      {"car_offset", [&] { o.fusion.center_offset[0] = static_cast<float>(value); }},
-      {"pedestrian_offset", [&] { o.fusion.center_offset[1] = static_cast<float>(value); }},
-      {"cyclist_offset", [&] { o.fusion.center_offset[2] = static_cast<float>(value); }},
+      {"car_length", [&] { o.fusion.car_length = static_cast<float>(value); }},
+      {"car_width", [&] { o.fusion.car_width = static_cast<float>(value); }},
+      {"pedestrian_offset", [&] { o.fusion.pedestrian_offset = static_cast<float>(value); }},
+      {"cyclist_offset", [&] { o.fusion.cyclist_offset = static_cast<float>(value); }},
       {"high_score", [&] { o.tracker.high_score = static_cast<float>(value); }},
       {"birth_score", [&] { o.tracker.birth_score = static_cast<float>(value); }},
       {"min_hits", [&] { o.tracker.min_hits = static_cast<int>(value); }},

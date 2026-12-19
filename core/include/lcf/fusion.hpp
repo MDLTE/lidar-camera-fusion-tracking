@@ -30,8 +30,12 @@ struct FusionParams {
   float max_height = 3.0F;
   float depth_gap = 0.8F;  ///< Empty depth that separates two clusters [m].
   int min_points = 3;
-  /// Distance from the visible surface to the object center, per ObjectClass [m].
-  std::array<float, 3> center_offset{1.6F, 0.1F, 0.3F};
+  /// Distance from the visible surface to the center of people and bicycles [m].
+  float pedestrian_offset = 0.1F;
+  float cyclist_offset = 0.3F;
+  /// Size of an average car, to find its center from the side that is visible [m].
+  float car_length = 4.2F;
+  float car_width = 1.7F;
 };
 
 /// Find the 3D position of each detection from the LiDAR points in its box.

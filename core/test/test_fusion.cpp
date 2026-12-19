@@ -56,10 +56,20 @@ TEST(Fuse, IgnoresRoadAndBackground) {
       lcf::fuse({{box, 0.9F, lcf::ObjectClass::kCar}}, points, {}, camera(), kImage);
   ASSERT_EQ(objects.size(), 1U);
   ASSERT_TRUE(objects[0].position);
-  const float offset = lcf::FusionParams{}.center_offset[0];
-  EXPECT_NEAR(objects[0].position->z(), 15 + offset, 0.1);
+  // A narrow car is seen from behind: the center is about half a length away.
+  EXPECT_NEAR(objects[0].position->z(), 15 + 2.05, 0.1);
   EXPECT_NEAR(objects[0].position->x(), 0.0, 0.05);
   EXPECT_NEAR(objects[0].position->y(), 1.65, 0.01);
+}
+
+TEST(Fuse, CarSeenFromTheSideHasItsCenterCloser) {
+  std::vector<lcf::ProjectedPoint> points;
+  addPanel(points, -2.1F, 2.1F, 0.2F, 1.3F, 15, 0.1F);
+  const cv::Rect2f box(kCx - 98, kCy + 5, 196, 72);
+  const auto objects =
+      lcf::fuse({{box, 0.9F, lcf::ObjectClass::kCar}}, points, {}, camera(), kImage);
+  ASSERT_TRUE(objects[0].position);
+  EXPECT_NEAR(objects[0].position->z(), 15 + 0.85, 0.1);
 }
 
 TEST(Fuse, NoPointsMeansNoPosition) {

@@ -79,6 +79,26 @@ namespace {
 // Average height of each class, to guess the depth from the size of the box [m].
 constexpr std::array<float, 3> kClassHeight{1.5F, 1.75F, 1.75F};
 
+// Depth of the center of a car. Seen from behind, a car is narrow and its center
+// is half a length away; seen from the side, it is wide and the center is closer.
+// The points must be sorted by depth.
+float carCenterDepth(const std::vector<const ProjectedPoint*>& points, const cv::Rect2f& box,
+                     bool cut, float fx, const FusionParams& params) {
+  const std::size_t n = points.size();
+  const float near = points[n / 10]->rect.z();
+  float width = box.width * near / fx;
+  if (cut) {
+    // The box does not show the whole car: use the width of the points.
+    std::vector<float> xs;
+    for (const auto* p : points) xs.push_back(p->rect.x());
+    std::sort(xs.begin(), xs.end());
+    width = xs[n * 95 / 100] - xs[n * 5 / 100];
+  }
+  const float extent = std::clamp(params.car_length + params.car_width - width,
+                                  params.car_width, params.car_length);
+  return near + extent / 2;
+}
+
 }  // namespace
 
 std::vector<FusedObject> fuse(const std::vector<Detection>& detections,
@@ -150,8 +170,15 @@ std::vector<FusedObject> fuse(const std::vector<Detection>& detections,
     if (best_end > best_begin) {
       for (std::size_t i = best_begin; i < best_end; ++i) object.points.push_back(inside[i]->index);
       // The LiDAR only sees the near surface: push the center back.
-      const float depth =
-          inside[(best_begin + best_end) / 2]->rect.z() + params.center_offset[cls];
+      float depth = 0.F;
+      if (detection.cls == ObjectClass::kCar) {
+        depth = carCenterDepth({inside.begin() + best_begin, inside.begin() + best_end}, box, cut,
+                               fx, params);
+      } else {
+        depth = inside[(best_begin + best_end) / 2]->rect.z() +
+                (detection.cls == ObjectClass::kPedestrian ? params.pedestrian_offset
+                                                           : params.cyclist_offset);
+      }
       // Sideways, the middle of the box is a better center than the points. When
       // the box is cut it is not, so use the points instead.
       const auto cx = static_cast<float>(calib.P2(0, 2));

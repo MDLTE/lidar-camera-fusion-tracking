@@ -39,14 +39,13 @@ def main():
                 x.append((low + high) / 2)
                 y.append(np.median(error))
         axis.plot(x, y, color=color, linewidth=2, marker="o", markersize=7,
-                  markeredgecolor="white", label=cls)
+                  markeredgecolor="white")
         axis.annotate(cls, (x[-1], y[-1]), xytext=(9, 0), textcoords="offset points", va="center")
     axis.set(xlim=(0, 75), ylim=(0, None), xlabel="Distance to the object [m]",
              ylabel="Median distance error [m]")
     axis.grid(axis="y", color="#e7e7e7", linewidth=0.8)
     axis.set_axisbelow(True)
     axis.spines[["top", "right"]].set_visible(False)
-    axis.legend(frameon=False, loc="upper right", labelcolor="#666666")
     figure.tight_layout()
     figure.savefig(args.output)
 
