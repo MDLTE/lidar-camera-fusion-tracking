@@ -1,5 +1,7 @@
 # LiDAR-camera fusion and multi-object tracking
 
+[Versión en español](README.es.md)
+
 Detects cars, pedestrians and cyclists in real driving data, measures how far away they
 are with a LiDAR, and follows each one with a stable ID. C++17 core, ONNX Runtime on GPU,
 ROS 2 Jazzy, evaluated on the KITTI tracking benchmark.
@@ -18,11 +20,11 @@ YOLO is the COCO model as published: it has never been trained on KITTI.
 
 | Class | HOTA | MOTA | IDF1 | ID switches | Median distance error (0-20 / 20-40 / 40+ m) |
 |---|---|---|---|---|---|
-| Car | 71.7 | 80.5 | 88.8 | 24 | 0.54 / 0.32 / 0.38 m |
+| Car | 71.4 | 80.7 | 88.3 | 21 | 0.36 / 0.34 / 0.42 m |
 | Pedestrian | 49.2 | 45.3 | 68.8 | 74 | 0.06 / 0.09 / 0.16 m |
 | Cyclist | 39.0 | 25.1 | 53.7 | 7 | 0.27 / 0.27 / 0.22 m |
 
-It takes about 19 ms per frame on an RTX 4060 Laptop: 16.8 ms of detection, 1.9 ms of
+It takes about 18 ms per frame on an RTX 4060 Laptop: 16.6 ms of detection, 1.9 ms of
 fusion and 0.01 ms of tracking. Detection on the CPU (Ryzen 7 7435HS) takes 238 ms.
 
 HOTA, MOTA and IDF1 come from [TrackEval](https://github.com/JonathonLuiten/TrackEval). It
@@ -37,8 +39,8 @@ Yes, mostly by keeping identities. Each row removes one part of the system:
 
 | | Car HOTA | Car ID switches | Pedestrian HOTA | Pedestrian ID switches |
 |---|---|---|---|---|
-| Full system | **71.7** | **24** | **49.2** | **74** |
-| Without ego-motion compensation | 71.4 | 28 | 47.9 | 87 |
+| Full system | **71.4** | **21** | **49.2** | **74** |
+| Without ego-motion compensation | 71.1 | 23 | 47.9 | 87 |
 | Matching by image box only | 68.5 | 91 | 45.4 | 147 |
 
 Two people who cross in the image overlap in 2D, but they are meters apart in 3D. Cyclists
@@ -62,7 +64,9 @@ GPS/IMU ──► pose of the camera ──────────────�
 3. **Fusion.** RANSAC finds the road and removes it. The remaining points of each box are
    split where there is a gap in depth, and the cluster that fills most of the box, at a
    depth that fits the size of the object, gives the distance. The LiDAR only sees the near
-   side, so the center is pushed back by a constant per class.
+   side, so the center is pushed back: by a constant for people and bicycles, and for cars by
+   an amount that depends on their visible width (a car seen from behind is narrow and deep;
+   from the side, wide and shallow).
 4. **Tracking.** A constant-velocity Kalman filter per object on the ground plane, in a
    fixed world frame: a parked car stays still although the camera moves. The Hungarian
    algorithm matches tracks and detections by image overlap and 3D distance, first the
@@ -77,9 +81,10 @@ GPS/IMU ──► pose of the camera ──────────────�
 - **Dark, distant cars (top left).** The black car is 48 m away and the estimate is 71 m.
   Of the 42 LiDAR points in its box, only 4 are on the car: the rest come from what is
   behind it.
-- **Very close cars (top right).** Below 10 m the median error of cars grows to 1.2 m. They
-  are cut by the image border, and a single constant cannot place the center of a car
-  seen from the back and of another seen from the side.
+- **Very close cars (top right).** Below 10 m the median error of cars doubles, to 0.7 m.
+  They are cut by the image border, so their size is unknown, and the LiDAR sees through
+  their windows: in this example only 262 of the 2 059 points in the box are on the car.
+  The error also grows beyond 50 m, where few points are left.
 
   ![Median distance error against distance](docs/media/distance_error.png)
 - **Occlusion (middle left).** A car hides the legs of a pedestrian, so the box is short, the
