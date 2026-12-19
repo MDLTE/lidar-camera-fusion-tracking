@@ -78,7 +78,7 @@ GPS/IMU ──► pose of the camera ──────────────�
 
 *White: KITTI label. Orange: this system. The numbers are distances.*
 
-- **Dark, distant cars (top left).** The black car is 48 m away and the estimate is 71 m.
+- **Dark, distant cars (top left).** The black car is 48 m away and the estimate is 70 m.
   Of the 42 LiDAR points in its box, only 4 are on the car: the rest come from what is
   behind it.
 - **Very close cars (top right).** Below 10 m the median error of cars doubles, to 0.7 m.

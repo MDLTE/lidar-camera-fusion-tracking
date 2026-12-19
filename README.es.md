@@ -70,7 +70,7 @@ detección. [Detalles](docs/results/ablation.md).
 
 *Blanco: etiqueta de KITTI. Naranja: este sistema. Los números son distancias.*
 
-- **Autos oscuros y lejanos (arriba, izquierda).** El auto negro está a 48 m y se estima a 71 m.
+- **Autos oscuros y lejanos (arriba, izquierda).** El auto negro está a 48 m y se estima a 70 m.
   De los 42 puntos LiDAR de su caja, solo 4 son del auto; el resto viene de lo que hay detrás.
 - **Autos muy cercanos (arriba, derecha).** A menos de 10 m el error mediano se duplica, a 0.7 m.
   El borde de la imagen los corta, así que no se conoce su tamaño, y el LiDAR atraviesa los
