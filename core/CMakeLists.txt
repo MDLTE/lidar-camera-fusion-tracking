@@ -8,6 +8,10 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
+# Remember where ONNX Runtime is after installing: it may be outside the paths
+# that the system linker searches.
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
+
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
