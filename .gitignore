@@ -1,0 +1,30 @@
+# Build output
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# C++ tooling
+.cache/
+compile_commands.json
+
+# Editor
+.vscode/
+
+# Secrets and local environment
+.env
+
+# Model weights (created by tools/export_yolo.sh)
+models/
+*.onnx
+*.pt
+
+# Dataset and generated results
+data/
+output/
+*.bag
+*.mcap

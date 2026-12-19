@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Starts from a plain ROS image and installs only what the packages declare,
+    # so a missing dependency in a package.xml fails here.
+    container: ros:jazzy
+    defaults:
+      run:
+        shell: bash
+    env:
+      ORT_VERSION: 1.23.2
+      ONNXRUNTIME_ROOT: /opt/onnxruntime
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y curl
+          rosdep update
+          rosdep install --from-paths core ros --ignore-src -y
+          # The runners have no GPU: the CPU build has the same API.
+          mkdir -p "$ONNXRUNTIME_ROOT"
+          curl -fsSL "https://github.com/microsoft/onnxruntime/releases/download/v${ORT_VERSION}/onnxruntime-linux-x64-${ORT_VERSION}.tgz" \
+            | tar -xz --strip-components=1 -C "$ONNXRUNTIME_ROOT"
+
+      - name: Build
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --event-handlers console_direct+
+
+      - name: Test
+        run: ctest --test-dir build/lcf_core --output-on-failure
+
+      - name: Check the launch file and the Python tools
+        run: |
+          source install/setup.bash
+          ros2 launch lcf_ros kitti.launch.py --show-args
+          python3 -m py_compile tools/*.py

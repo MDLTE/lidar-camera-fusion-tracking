@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>lcf_core</name>
+  <version>0.1.0</version>
+  <description>LiDAR-camera fusion and multi-object tracking library (no ROS dependency).</description>
+  <maintainer email="marcelo.dlte@gmail.com">Marcelo De La Torre</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>cmake</buildtool_depend>
+  <depend>eigen</depend>
+  <depend>libopencv-dev</depend>
+  <test_depend>gtest</test_depend>
+  <export><build_type>cmake</build_type></export>
+</package>
